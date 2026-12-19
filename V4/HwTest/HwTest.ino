@@ -61,7 +61,7 @@ void loop() {
   } else if (c == 'p') {
     delay(100);
     while (Serial.available()) Serial.read();  // scarta il fine riga
-    for (int pwm = 40; pwm <= 255 && !Serial.available(); pwm += 10) {
+    for (int pwm = 40; pwm <= 150 && !Serial.available(); pwm += 10) {
       Serial.println(pwm);
       side(ENA, IN1, IN2, pwm);
       delay(500);

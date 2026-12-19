@@ -34,9 +34,9 @@ void mixDrive(int gas, int steer, int limit, int& left, int& right) {
   right = r * limit / 100;
 }
 
-uint8_t toPwm(int percent, uint8_t minPwm) {
+uint8_t toPwm(int percent, uint8_t minPwm, uint8_t maxPwm) {
   if (percent == 0) return 0;
-  return minPwm + (long)(255 - minPwm) * abs(percent) / 100;
+  return minPwm + (long)(maxPwm - minPwm) * abs(percent) / 100;
 }
 
 // I sensori sono frontali: blocca solo l'avanti. 0 cm = nessun eco.
@@ -89,7 +89,7 @@ void selfTest() {
   mixDrive(0, 100, 100, l, r);   CHECK(l == 100 && r == -100);
   mixDrive(50, 100, 100, l, r);  CHECK(l == 100 && r == -33);
   mixDrive(100, 0, 50, l, r);    CHECK(l == 50 && r == 50);
-  CHECK(toPwm(0, 80) == 0 && toPwm(50, 80) == 167 && toPwm(-100, 80) == 255);
+  CHECK(toPwm(0, 80, 150) == 0 && toPwm(50, 80, 150) == 115 && toPwm(-100, 80, 150) == 150);
   CHECK(isBlocked(50, 10, 0, 20));
   CHECK(isBlocked(50, 0, 10, 20));
   CHECK(!isBlocked(-50, 10, 10, 20));

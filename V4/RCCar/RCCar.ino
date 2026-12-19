@@ -20,7 +20,7 @@ void setMotor(uint8_t en, uint8_t inA, uint8_t inB, int percent, bool invert) {
   bool forward = (percent > 0) != invert;
   digitalWrite(inA, percent != 0 && !forward);
   digitalWrite(inB, percent != 0 && forward);
-  analogWrite(en, toPwm(percent, MIN_PWM));
+  analogWrite(en, toPwm(percent, MIN_PWM, MAX_PWM));
 }
 
 void shiftByte(uint8_t data, uint8_t clock, uint8_t value) {
@@ -65,12 +65,12 @@ void updateLights(int flags, bool blocked) {
   uint8_t front = (flags & FLAG_HEADLIGHTS) ? 0xFF : 0;
   uint8_t rear = (braking || blocked) ? 0xFF : 0;
 
-  uint8_t indicators = 0;
-  if (flags & FLAG_LEFT) indicators |= IND_LEFT;
-  if (flags & FLAG_RIGHT) indicators |= IND_RIGHT;
+  uint8_t indFront = 0, indRear = 0;
+  if (flags & FLAG_LEFT) { indFront |= IND_LEFT_FRONT; indRear |= IND_LEFT_REAR; }
+  if (flags & FLAG_RIGHT) { indFront |= IND_RIGHT_FRONT; indRear |= IND_RIGHT_REAR; }
   bool blinkOn = (millis() / BLINK_MS) % 2 == 0;
-  front = blinkOn ? front | indicators : front & ~indicators;
-  rear = blinkOn ? rear | indicators : rear & ~indicators;
+  front = blinkOn ? front | indFront : front & ~indFront;
+  rear = blinkOn ? rear | indRear : rear & ~indRear;
 
   digitalWrite(LIGHT_LATCH, LOW);
   shiftByte(LIGHT_DATA, LIGHT_CLOCK, front);
