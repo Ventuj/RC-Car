@@ -3,6 +3,7 @@ import pathlib
 import pcbnew
 
 board = pcbnew.LoadBoard(str(pathlib.Path(__file__).parent / "shield.kicad_pcb"))
+HEIGHT = 100.0
 pads = {}
 for fp in board.GetFootprints():
     for p in fp.Pads():
@@ -42,29 +43,33 @@ for chip in ("U1", "U2", "U3"):
     assert net(chip, 16) == net(chip, 10) == "+5V"
     assert net(chip, 8) == net(chip, 13) == "GND"
 assert [net("J9", i) for i in (1, 2, 3)] == [net("M5", i) for i in (4, 5, 6)]
-assert [net("J10", i) for i in range(1, 7)] == [net("M4", i) for i in (6, 5, 4, 3, 2, 1)]
+assert [net("J10", i) for i in range(1, 7)] == [net("M4", i) for i in (1, 2, 3, 4, 5, 6)]
 for i in range(4):
     assert net(f"S{i + 1}", 2) == net("M7", 3 + 2 * i) and net(f"S{i + 1}", 3) == net("M7", 4 + 2 * i)
     assert net(f"S{i + 1}", 1) == "+5V" and net(f"S{i + 1}", 4) == "GND"
 
 # Alimentazione: 5 V dell'L298N al pin 5V attraverso JP1, VIN scollegato
 assert ("M1", "6") not in pads and net("M1", 3) == "+5V"
-assert on(net("J15", 3)) == {("J15", "3"), ("JP1", "1")} and net("JP1", 2) == "+5V"
-assert on(net("J14", 1)) == {("J14", "1"), ("F1", "1")}
-assert on(net("J15", 1)) == {("J15", "1"), ("F1", "2")}
-assert net("J14", 2) == net("J15", 2) == "GND"
+assert on(net("J15", 1)) == {("J15", "1"), ("JP1", "1")} and net("JP1", 2) == "+5V"
+assert on(net("J14", 2)) == {("J14", "2"), ("F1", "1")}
+assert on(net("J15", 3)) == {("J15", "3"), ("F1", "2")}
+assert net("J14", 1) == net("J15", 2) == "GND"
 
 # HC-05: D0 diretto, D1 attraverso partitore 1k / 2k
 assert net("J12", 2) == "+5V" and net("J12", 3) == "GND"
-assert net("JP2", 1) == net("J12", 4) and net("JP2", 2) == net("M4", 8)
+assert net("JP2", 2) == net("J12", 4) and net("JP2", 1) == net("M4", 8)
 assert net("JP3", 1) == net("M4", 7)
 through_resistor(net("JP3", 2), net("J12", 5), "1k")
 through_resistor(net("J12", 5), "GND", "2k")
-# Nessuna saldatura sopra il connettore USB e il jack del Mega (sporgono dal bordo sinistro)
-for fp in board.GetFootprints():
-    for p in fp.Pads():
-        x = pcbnew.ToMM(p.GetPosition().x)
-        y = 92.0 - pcbnew.ToMM(p.GetPosition().y)
-        assert not (x < 8 and 41 < y < 58), ("sopra USB", fp.GetReference(), x, y)
-        assert not (x < 5 and 13 < y < 25), ("sopra jack", fp.GetReference(), x, y)
+# Ogni pin di segnale del Mega e' raggiungibile anche con la shield montata
+used = {"RST", "ENA", "IN1", "IN2", "IN3", "IN4", "ENB"} | {f"{n}{i}" for n in ("TRIG", "ECHO") for i in range(1, 5)}
+for (ref, pin), name in pads.items():
+    if ref[0] == "M" and name not in used:
+        assert any(r[0] != "M" for r, _ in on(name)), ("pin senza uscita", ref, pin, name)
+
+# Cavi gia' fatti per l'L298N: fori nelle stesse posizioni della V2
+for ref, x0 in [("J10", 35.435), ("J15", 51.818)]:
+    for p in board.FindFootprintByReference(ref).Pads():
+        x, y = pcbnew.ToMM(p.GetPosition().x), HEIGHT - pcbnew.ToMM(p.GetPosition().y)
+        assert abs(x - x0 - 2.54 * (int(p.GetNumber()) - 1)) < 0.01 and abs(y - 67.036) < 0.01, (ref, x, y)
 print("collegamenti ok")

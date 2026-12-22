@@ -10,6 +10,7 @@ for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)
     zone.SetNet(board.FindNet("GND"))
+    zone.SetPadConnection(pcbnew.ZONE_CONNECTION_NONE)  # i pad GND sono gia' collegati da piste
     zone.SetLocalClearance(pcbnew.FromMM(0.3))
     zone.SetMinThickness(pcbnew.FromMM(0.25))
     zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)

@@ -38,32 +38,29 @@ clock (19), 5 V, GND.
 ## Alimentazione
 
 - Morsetto a 2 poli: batteria (12 V, GND). Deciso dall'utente: niente XT60.
-- Morsetto a 3 poli verso l'L298N: 12 V (uscita), GND, 5 V (ingresso).
+- Verso l'L298N i cavi esistenti, gia' provati (richiesta dell'utente): connettore a 3 poli
+  `5V - +` e connettore a 6 poli `ENB IN4 IN3 IN2 IN1 ENA`, stessi fori e stesso ordine della V2.
 - Niente interruttore sulla scheda (deciso dall'utente): va sul filo della batteria.
-- Fusibile da 5 A in portafusibile sul 12 V, prima del morsetto L298N.
+- Fusibile da 5 A in portafusibile sul 12 V, prima del connettore `5V - +`.
 - I 5 V dell'L298N passano da un ponticello a 2 pin e vanno al pin **5V** del Mega, a
   sensori, HC-05 e 74HC595. Il ponticello si toglie quando si collega l'USB.
 - VIN non collegato.
 - Un elettrolitico da 100 µF sui 5 V.
 
-## Il resto
+## Il resto (richiesta dell'utente: come la V2)
 
-| Cosa | Scelta | Di chi |
-|---|---|---|
-| HC-05 | partitore sul suo RX: 1 kΩ in serie, 2 kΩ verso GND | approvato |
-| Programmazione | due ponticelli su D0 e D1 al posto del selettore Wi-Fi/Blue | proposta |
-| ESP8266 | rimosso | approvato |
-| 4 connettori HC-SR04 (22-29) | come V2 | proposta |
-| Buzzer (D10), LED RGB (D8, D9), LED di stato (5 V, D13) | come V2 | proposta |
-| Fotoresistenza (A1), pulsante (A0), reset | come V2 | proposta |
-| Uscite L298N (D2-D7) | connettore a 6 poli | proposta |
-| File di basette di ripetizione (D30-D53, 3V/GND/5V) e connettore "Luci" (D11, D12) | rimossi per fare spazio; restano D11, D12, D20, D21, 3V3, 5V, GND su un piccolo connettore | proposta |
+- Tutto ciò che era sulla V2 sta nelle stesse posizioni: pin di scorta del Mega, blocco
+  3V3/GND/5V, sensori, HC-05, buzzer, LED RGB e di stato (in vista, non sotto l'L298N),
+  pulsanti, fotoresistenza, "Luci", connettori dell'L298N.
+- Contorno con angoli tondi e le due scanalature della V2 sul lato USB.
+- Tolti: ESP8266, selettore Wi-Fi/Blue (al suo posto i ponticelli D0 e D1), XT60 e
+  interruttore (al loro posto il morsetto a 2 poli).
+- HC-05: partitore sul suo RX, 1 kΩ in serie e 2 kΩ verso GND.
 
 ## Scheda
 
-Solo componenti a foro passante, 2 strati, adatta a JLCPCB. Posizione dei pin del Mega
-ricavata dai fori dei Gerber V2. Dimensione: la minore che contiene tutto; può superare la
-V2. Nomi di connettori e pin scritti in serigrafia.
+Solo componenti a foro passante, 2 strati, adatta a JLCPCB. 112 x 100 mm: la parte sopra
+il bordo della V2 ospita i 74HC595, le resistenze e le uscite LED.
 
 ## Approcci considerati
 

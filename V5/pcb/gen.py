@@ -1,5 +1,6 @@
 """Shield V3 per Arduino Mega. Eseguire con il Python di KiCad:  python gen.py
 Crea shield.kicad_pcb non ancora instradata. Coordinate in mm, y verso l'alto."""
+import json
 import pathlib
 import pcbnew
 
@@ -7,7 +8,7 @@ HERE = pathlib.Path(__file__).parent
 LIBS = pathlib.Path(pcbnew.__file__).parents[3] / "share" / "kicad" / "footprints"
 if not LIBS.exists():
     LIBS = pathlib.Path(__import__("sys").executable).parents[1] / "share" / "kicad" / "footprints"
-WIDTH, HEIGHT = 126.0, 92.0
+WIDTH, HEIGHT = 112.0, 100.0
 
 board = pcbnew.BOARD()
 nets = {}
@@ -53,6 +54,7 @@ def text(s, x, y, size=1.0, rot=0):
     t.SetText(s)
     t.SetPosition(pt(x, y))
     t.SetLayer(pcbnew.F_SilkS)
+    size = max(size, 0.8)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
     t.SetTextThickness(mm(0.15))
     t.SetTextAngle(pcbnew.EDA_ANGLE(rot, pcbnew.DEGREES_T))
@@ -70,160 +72,217 @@ def resistor(ref, value, x, y, a, b, rot=0):
          x, y, {1: a, 2: b}, rot)
 
 
-# --- Connettori verso il Mega (posizioni dai fori dei Gerber V2) ---
+# Tutto cio' che c'era sulla V2 sta nelle stesse posizioni (ricavate dai suoi Gerber).
+# Sopra il bordo della V2 (y = 71.86) ci sono i 74HC595, le resistenze e le uscite LED.
+
+# Nome di rete di ogni pin del Mega
+PIN = {f"D{i}": f"D{i}" for i in range(54)}
+PIN.update({f"A{i}": f"A{i}" for i in range(16)})
+PIN.update(D0="D0", D1="D1", D2="ENA", D3="IN1", D4="IN2", D5="IN3", D6="IN4", D7="ENB",
+           D8="LED_G", D9="LED_R", D10="BUZ", D14="CLK", D15="LATCH", D16="DATA",
+           D17="BAR_DATA", D18="BAR_LATCH", D19="BAR_CLK", A0="BTN", A1="LDR")
+for i in range(4):
+    PIN[f"D{22 + 2 * i}"], PIN[f"D{23 + 2 * i}"] = f"TRIG{i + 1}", f"ECHO{i + 1}"
+
+
+def pins(*numbers):
+    return [PIN[f"D{n}"] for n in numbers]
+
+
+def double(ref, value, x, y, names, rot=0):
+    n = len(names) // 2
+    return part(ref, value, "Connector_PinHeader_2.54mm", f"PinHeader_2x{n:02d}_P2.54mm_Vertical",
+                x, y, {i + 1: name for i, name in enumerate(names) if name}, rot)
+
+
+D_LOW = ["AREF", "GND"] + pins(13, 12, 11, 10, 9, 8)
+ANALOG_LOW = [PIN[f"A{i}"] for i in range(8)]
+ANALOG_HIGH = [PIN[f"A{i}"] for i in range(8, 16)]
+
+# --- Connettori verso il Mega ---
 header("M1", "Mega power", 22.733, 13.442, ["RST", "3V3", "+5V", "GND", "GND", None], 90)
-header("M2", "Mega A0-A7", 40.513, 13.442, ["BTN", "LDR"] + [None] * 6, 90)
-header("M3", "Mega A8-A15", 63.373, 13.442, [None] * 8, 90)
-header("M4", "Mega D7-D0", 35.434, 61.702, ["ENB", "IN4", "IN3", "IN2", "IN1", "ENA", "D1", "D0"], 90)
-header("M5", "Mega D14-D21", 58.294, 61.702,
-       ["CLK", "LATCH", "DATA", "BAR_DATA", "BAR_LATCH", "BAR_CLK", "D20", "D21"], 90)
-header("M6", "Mega D8-AREF", 13.845, 61.702, [None, "GND", "D13", "D12", "D11", "BUZ", "LED_R", "LED_G"], 90)
-double = {1: "+5V", 2: "+5V", 35: "GND", 36: "GND"}
-for i, pin in enumerate(range(22, 30)):
-    double[3 + i] = ["TRIG1", "ECHO1", "TRIG2", "ECHO2", "TRIG3", "ECHO3", "TRIG4", "ECHO4"][i]
-part("M7", "Mega D22-D53", "Connector_PinHeader_2.54mm", "PinHeader_2x18_P2.54mm_Vertical",
-     83.694, 61.702, double)
+header("M2", "Mega A0-A7", 40.513, 13.442, ANALOG_LOW, 90)
+header("M3", "Mega A8-A15", 63.373, 13.442, ANALOG_HIGH, 90)
+header("M4", "Mega D7-D0", 35.434, 61.702, pins(7, 6, 5, 4, 3, 2, 1, 0), 90)
+header("M5", "Mega D14-D21", 58.294, 61.702, pins(*range(14, 22)), 90)
+header("M6", "Mega D8-AREF", 13.845, 61.702, D_LOW, 90)
+double("M7", "Mega D22-D53", 83.694, 61.702, ["+5V", "+5V"] + pins(*range(22, 54)) + ["GND", "GND"])
 for i, (x, y) in enumerate([(31.049, 19.171), (68.091, 19.171), (31.049, 56.213), (68.091, 56.213)]):
     part(f"H{i + 1}", "M3", "MountingHole", "MountingHole_3.2mm_M3", x, y, {})
 
+# --- Pin di scorta, come sulla V2 ---
+header("P1", "D8-AREF", 13.845, 67.036, D_LOW, 90)
+header("P2", "D14-D21", 60.581, 67.036, pins(*range(14, 22)), 90)
+header("P3", "14 12 11", 81.663, 67.036, pins(16, 15, 14), 90)
+header("P4", "A0-A7", 40.515, 9.124, ANALOG_LOW, 90)
+header("P5", "A8-A15", 63.375, 9.124, ANALOG_HIGH, 90)
+header("P6", "LUCI", 85.219, 9.124, [PIN["D11"], "GND", "GND", PIN["D12"]], 90)
+double("P7", "D30-D53", 77.687, 51.555, ["+5V", "+5V"] + pins(*range(30, 54)) + ["GND", "GND"])
+double("P8", "3V3 GND", 4.066, 9.886, ["GND", "3V3"] * 5, 90)
+double("P9", "GND 5V", 4.066, 3.79, ["+5V", "GND"] * 5, 90)
+
+for i, name in enumerate(["AREF", "G", "13", "12", "11", "10", "9", "8"]):
+    text(name, 13.845 + i * 2.54, 70.0, 0.7, 90)
+for i in range(8):
+    text(str(14 + i), 60.581 + i * 2.54, 70.0, 0.7, 90)
+    text(str(i), 40.515 + i * 2.54, 11.3)
+    text(str(8 + i), 63.375 + i * 2.54, 11.3)
+for i, name in enumerate(["16", "15", "14"]):
+    text(name, 81.663 + i * 2.54, 70.0, 0.7, 90)
+for row in range(12):
+    text(f"{30 + 2 * row}-{31 + 2 * row}", 74.0, 49.015 - row * 2.54, 0.8)
+text("5V", 75.2, 51.555, 0.8)
+text("GND", 75.0, 18.535, 0.7)
+text("ANALOG", 60.8, 7.0)
+for label, y in [("3V3", 12.43), ("GND", 8.1), ("5V", 3.79)]:
+    text(label, 17.6, y, 0.8)
+text("11 G G 12", 89.0, 6.6, 0.7)
+
+# --- Cavi verso l'L298N gia' fatti: stessi fori, stesso ordine della V2. Non spostare. ---
+header("J10", "L298N", 35.435, 67.036, pins(7, 6, 5, 4, 3, 2), 90)
+text("EB I4 I3 I2 I1 EA", 41.8, 70.0, 0.8)
+header("J15", "L298N PWR", 51.818, 67.036, ["5V_IN", "GND", "+12V"], 90)
+text("5V - +", 54.4, 70.0, 0.8)
+
 # --- 74HC595: U1 fari, U2 freni, U3 frecce ---
 Q = [15, 1, 2, 3, 4, 5, 6, 7]  # pin di QA..QH
-chips = [("U1", 9.0, "DATA", "CHAIN1", "F"), ("U2", 39.0, "CHAIN1", "CHAIN2", "S"),
-         ("U3", 82.0, "CHAIN2", None, "A")]
+chips = [("U1", 9.0, "DATA", "CHAIN1", "F"), ("U2", 38.0, "CHAIN1", "CHAIN2", "S"),
+         ("U3", 74.0, "CHAIN2", None, "Z")]
 for i, (ref, x, ser, out, prefix) in enumerate(chips):
-    pins = {14: ser, 11: "CLK", 12: "LATCH", 16: "+5V", 10: "+5V", 8: "GND", 13: "GND"}
+    wiring = {14: ser, 11: "CLK", 12: "LATCH", 16: "+5V", 10: "+5V", 8: "GND", 13: "GND"}
     if out:
-        pins[9] = out
+        wiring[9] = out
     for bit, pin in enumerate(Q):
-        pins[pin] = f"{prefix}{bit}"
-    part(ref, "74HC595", "Package_DIP", "DIP-16_W7.62mm_Socket", x, 65.0, pins, 90)
+        wiring[pin] = f"{prefix}{bit}"
+    part(ref, "74HC595", "Package_DIP", "DIP-16_W7.62mm_Socket", x, 73.0, wiring, 90)
     part(f"C{i + 1}", "100nF", "Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm",
-         x + 21.0, 66.5, {1: "+5V", 2: "GND"}, 90)
-
-# Il pin 13 di U1/U2 resta su pista: il raccordo al piano finirebbe su un'isola
-for ref in ("U1", "U2"):
-    for p in board.FindFootprintByReference(ref).Pads():
-        if p.GetNumber() == "13":
-            p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+         x + 21.0, 74.5, {1: "+5V", 2: "GND"}, 90)
 
 # --- 8 uscite LED da 5 poli, una resistenza per LED ---
 outputs = [  # ref, etichetta, chip, primo bit, valore
     ("J1", "FARI SX", "F", 0, "470"), ("J2", "FARI DX", "F", 4, "470"),
     ("J3", "FRENI SX", "S", 0, "470"), ("J4", "FRENI DX", "S", 4, "470"),
-    ("J5", "FR SX AV", "A", 0, "1k"), ("J6", "FR SX DIE", "A", 0, "1k"),
-    ("J7", "FR DX AV", "A", 4, "1k"), ("J8", "FR DX DIE", "A", 4, "1k"),
+    ("J5", "FR SX AV", "Z", 0, "1k"), ("J6", "FR SX DIE", "Z", 0, "1k"),
+    ("J7", "FR DX AV", "Z", 4, "1k"), ("J8", "FR DX DIE", "Z", 4, "1k"),
 ]
-r = 0
+r = 6
 for i, (ref, label, prefix, first, value) in enumerate(outputs):
-    x = 4.0 + i * 15.2
-    header(ref, label, x, 87.0, [f"{ref}_{k + 1}" for k in range(4)] + ["GND"], 90)
-    text(label, x + 5.08, 90.3)
+    x = 2.5 + i * 13.8
+    header(ref, label, x, 95.0, [f"{ref}_{k + 1}" for k in range(4)] + ["GND"], 90)
+    text(label, x + 5.08, 98.3)
     for k in range(4):
         r += 1
-        resistor(f"R{r}", value, x + k * 2.54, 76.0, f"{prefix}{first + k}", f"{ref}_{k + 1}", 90)
+        resistor(f"R{r}", value, x + k * 2.54, 84.0, f"{prefix}{first + k}", f"{ref}_{k + 1}", 90)
+for x, value in [(2.5, "470"), (30.1, "470"), (57.7, "1k"), (85.3, "1k")]:
+    text(f"{value} ohm", x + 4.0, 82.6, 0.8)
+for label, x in [("U1 FARI", 18), ("U2 FRENI", 47), ("U3 FRECCE", 83)]:
+    text(label, x, 77, 0.9)
 
-for x, value in [(11.6, "470"), (42.0, "470"), (72.4, "1k"), (102.8, "1k")]:
-    text(f"{value} ohm", x + 4.0, 74.6, 0.8)
-for s_, x, y in [("U1 FARI", 18, 69), ("U2 FRENI", 48, 69), ("U3 FRECCE", 91, 69),
-                 ("1k", 22.8, 46.8), ("2k", 22.8, 39), ("1k", 53.8, 44), ("1k", 53.8, 36),
-                 ("1k", 61, 40.5), ("1k", 72.5, 40.5), ("10k", 12.8, 36.8), ("10k", 51.8, 32),
-                 ("START", 10, 14.8), ("RESET", 20, 14.8), ("RGB", 42, 44.5), ("BUZZER", 28.5, 36),
-                 ("FUSIBILE 5A", 100, 25)]:
-    text(s_, x, y, 0.9)
 
-# --- Barra LED, L298N, espansione ---
-header("J9", "BARRA", 52.6, 52.0, ["BAR_DATA", "BAR_LATCH", "BAR_CLK", "+5V", "GND"], 90)
-text("BARRA D L C + -", 59.0, 49.3, 0.9)
-header("J10", "L298N", 36.3, 52.0, ["ENA", "IN1", "IN2", "IN3", "IN4", "ENB"], 90)
-text("EA I1 I2 I3 I4 EB", 42.8, 49.3, 0.9)
-header("J11", "EXTRA", 42.0, 21.0, ["D11", "D12", "D20", "D21", "3V3", "+5V", "GND"], 90)
-text("11 12 20 21 3V 5V G", 49.6, 24.0, 0.9)
+# --- Componenti della V2, stesse posizioni ---
+def r10(ref, value, x, y, a, b, rot=0):
+    part(ref, value, "Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+         x, y, {1: a, 2: b}, rot)
+
+
+r10("R1", "1k", 21.72, 43.16, "RGB_R", "LED_R")
+r10("R2", "1k", 21.72, 46.34, "RGB_G", "LED_G")
+r10("R3", "10k", 29.09, 35.79, "BTN", "GND", -90)
+r10("R4", "10k", 80.27, 64.37, "LDR", "GND", -90)
+r10("R5", "1k", 4.07, 15.98, "+5V", "D2_A")
+r10("R6", "1k", 4.07, 18.78, "D13", "D3_A")
+part("D1", "RGB", "LED_THT", "LED_D5.0mm-4_RGB_Wide_Pins", 21.46, 57.0,
+     {2: "RGB_G", 3: "GND", 4: "RGB_R"}, -90)
+part("D2", "LED 3mm", "LED_THT", "LED_D3.0mm", 44.07, 3.03, {1: "GND", 2: "D2_A"}, 180)
+part("D3", "LED 3mm", "LED_THT", "LED_D3.0mm", 49.53, 3.03, {1: "GND", 2: "D3_A"}, 180)
+part("BZ1", "piezo", "Buzzer_Beeper", "Buzzer_12x9.5RM7.6", 13.21, 40.38, {1: "BUZ", 2: "GND"}, 90)
+part("SW1", "START", "Button_Switch_THT", "SW_PUSH_6mm", 18.98, 36.77, {1: "BTN", 2: "+5V"})
+part("SW2", "RESET", "Button_Switch_THT", "SW_PUSH_6mm", 18.98, 29.15, {1: "RST", 2: "GND"})
+text("S", 17.0, 34.5)
+text("RE", 17.0, 26.9)
+header("J13", "LDR", 90.045, 67.036, ["LDR", "+5V"], 90)
+text("FR", 91.3, 70.0, 0.8)
+for i, y in enumerate([62.375, 49.675, 36.975, 24.148]):
+    header(f"S{i + 1}", f"SENS{i + 1}", 92.8, y, ["+5V", f"TRIG{i + 1}", f"ECHO{i + 1}", "GND"])
+    text(f"S{i + 1} + T E -", 96.4, y - 3.8, 1.0, 90)
 
 # --- HC-05 (STATE, VCC, GND, TXD, RXD, EN) con partitore sul suo RX ---
-header("J12", "HC-05", 4.0, 40.0,  # sotto y=41: sopra c'e' l'USB del Mega
-        [None, "+5V", "GND", "HC_TXD", "HC_RXD", None])
-text("HC-05  + - TX RX", 7.2, 32.0, 1.0, 90)
-header("JP2", "D0 RX", 11.0, 48.0, ["HC_TXD", "D0"], 90)
-header("JP3", "D1 TX", 11.0, 43.0, ["D1", "TX_DIV"], 90)
-text("togliere per USB", 15.0, 53.5, 0.9)
-resistor("R33", "1k", 19.0, 45.0, "TX_DIV", "HC_RXD")
-resistor("R34", "2k", 19.0, 41.0, "HC_RXD", "GND")
+header("J12", "HC-05", 5.59, 39.98, [None, "+5V", "GND", "HC_TXD", "HC_RXD", None])
+text("HC-05 + - TX RX", 2.9, 33.0, 0.8, 90)
+header("JP2", "D0 RX", 10.67, 55.48, ["D0", "HC_TXD"])
+header("JP3", "D1 TX", 13.21, 55.48, ["D1", "TX_DIV"])
+text("togli per USB", 9.0, 58.2, 0.8)
+resistor("R39", "1k", 37.0, 52.0, "TX_DIV", "HC_RXD")
+resistor("R40", "2k", 37.0, 48.5, "HC_RXD", "GND")
+text("1k", 46.5, 52.0, 0.8)
+text("2k", 46.5, 48.5, 0.8)
 
-# --- Sensori HC-SR04 (VCC, TRIG, ECHO, GND) ---
-for i in range(4):
-    y = 60.0 - i * 13.0
-    header(f"S{i + 1}", f"SENS{i + 1}", 120.0, y, ["+5V", f"TRIG{i + 1}", f"ECHO{i + 1}", "GND"])
-    text(f"S{i + 1} + T E -", 123.6, y - 3.8, 1.0, 90)
+# --- Barra LED, ponticello 5 V, condensatore ---
+header("J9", "BARRA", 46.0, 39.0, ["BAR_DATA", "BAR_LATCH", "BAR_CLK", "+5V", "GND"], 90)
+text("BARRA D L C + -", 51.0, 36.3, 0.8)
+header("JP1", "5V", 4.0, 64.5, ["5V_IN", "+5V"], 90)
+text("JP 5V", 9.8, 64.5, 0.8)
+part("C4", "100uF 16V", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", 63.0, 43.0, {1: "+5V", 2: "GND"})
 
-# --- Buzzer, LED, pulsanti, fotoresistenza ---
-part("BZ1", "piezo", "Buzzer_Beeper", "Buzzer_12x9.5RM7.6", 18.0, 31.0, {1: "BUZ", 2: "GND"})
-part("D1", "RGB", "LED_THT", "LED_D5.0mm-4_RGB_Wide_Pins", 40.0, 40.0, {2: "RGB_G", 3: "GND", 4: "RGB_R"})
-resistor("R35", "1k", 50.0, 42.0, "LED_G", "RGB_G")
-resistor("R36", "1k", 50.0, 38.0, "LED_R", "RGB_R")
-for ref, rref, x, source in [("D2", "R37", 61.0, "+5V"), ("D3", "R38", 72.5, "D13")]:
-    part(ref, "LED 3mm", "LED_THT", "LED_D3.0mm", x, 31.0, {1: "GND", 2: f"{ref}_A"})
-    resistor(rref, "1k", x, 37.0, source, f"{ref}_A")
-text("5V", 62.3, 27.8)
-text("D13", 74.0, 27.8)
-part("SW1", "START", "Button_Switch_THT", "SW_PUSH_6mm", 7.0, 22.0, {1: "BTN", 2: "+5V"})
-part("SW2", "RESET", "Button_Switch_THT", "SW_PUSH_6mm", 17.0, 22.0, {1: "RST", 2: "GND"})
-resistor("R39", "10k", 9.0, 39.0, "BTN", "GND")
-header("J13", "LDR", 40.0, 30.0, ["LDR", "+5V"], 90)
-text("LDR", 41.3, 33.0)
-resistor("R40", "10k", 48.0, 30.0, "LDR", "GND")
-
-# --- Alimentazione ---
+# --- Batteria: un morsetto dove c'erano XT60 e interruttore; fusibile ---
 part("J14", "BATTERIA", "TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
-     91.0, 7.0, {1: "VBAT", 2: "GND"})
-part("J15", "L298N PWR", "TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
-     105.0, 7.0, {1: "+12V", 2: "GND", 3: "5V_IN"})
+     27.0, 6.0, {1: "GND", 2: "VBAT"})
+text("BAT - +", 19.5, 6.6, 0.8)
 part("F1", "5A 5x20", "Fuse", "Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal",
-     90.0, 20.0, {1: "VBAT", 2: "+12V"})
-header("JP1", "5V", 112.0, 29.0, ["5V_IN", "+5V"])
-text("JP 5V", 108.0, 27.7)
-part("C4", "100uF 16V", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", 101.0, 29.0, {1: "+5V", 2: "GND"})
-text("BAT + -", 93.5, 13.8)
-text("+12 GND 5V", 110.0, 13.8)
-text("RC Car Shield V3", 62.0, 3.0, 1.8)
+     40.0, 24.0, {1: "VBAT", 2: "+12V"})
+text("FUSIBILE 5A", 50.0, 30.0, 0.9)
+text("RC Car Shield V3", 63.0, 34.0, 1.5)
 
 
 # --- Piste di potenza (la corrente dei motori passa di qui) ---
-def pad(ref, number, index=0):
-    found = [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == str(number)]
-    return found[index].GetPosition()
+def pad(ref, number, pick=min):
+    found = [p.GetPosition() for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == str(number)]
+    return pick(found, key=lambda v: v.x)
 
 
-def track(points, name, layer, width=3.0):
+def route(start, middle, end, name, layer):
+    points = [start] + [pt(x, y) for x, y in middle] + [end]
     for a, b in zip(points, points[1:]):
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(a)
         t.SetEnd(b)
-        t.SetWidth(mm(width))
+        t.SetWidth(mm(2.5))
         t.SetLayer(layer)
         t.SetNet(net(name))
         t.SetLocked(True)
         board.Add(t)
 
 
-def path(start, end, via_y):
-    return [start, pcbnew.VECTOR2I(start.x, mm(HEIGHT - via_y)), pcbnew.VECTOR2I(end.x, mm(HEIGHT - via_y)), end]
+route(pad("J14", 2), [(37.97, 12.0), (37.97, 21.0)], pad("F1", 1), "VBAT", pcbnew.F_Cu)
+route(pad("F1", 2, max), [(60.0, 50.0), (55.75, 55.0), (55.75, 64.5)], pad("J15", 3), "+12V", pcbnew.F_Cu)
+route(pad("J14", 1), [(29.5, 2.0), (35.0, 2.0), (37.97, 5.0), (37.97, 16.0), (35.5, 19.0), (35.5, 29.0), (38.5, 32.0), (42.0, 32.0), (56.0, 32.0), (58.5, 34.5),
+                      (58.5, 50.0), (55.75, 54.0), (55.75, 62.0), (54.358, 64.5)], pad("J15", 2), "GND", pcbnew.B_Cu)
 
-
-track(path(pad("J14", 1), pad("F1", 1), 14.0), "VBAT", pcbnew.F_Cu)
-track(path(pad("F1", 2), pad("J15", 1), 14.0), "+12V", pcbnew.F_Cu)
-track(path(pad("J14", 2), pad("J15", 2), 13.0), "GND", pcbnew.B_Cu)
-
-# --- Contorno ---
-corners = [(0, 0), (WIDTH, 0), (WIDTH, HEIGHT), (0, HEIGHT), (0, 0)]
-for a, b in zip(corners, corners[1:]):
-    edge = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
-    edge.SetStart(pt(*a))
-    edge.SetEnd(pt(*b))
+# --- Contorno: angoli tondi e le due scanalature della V2 sul lato USB ---
+R = 2.4
+c = R * (1 - 0.70710678)
+points = [(0, R), (0, 14.97), (1.78, 14.97), (1.78, 24.17), (0, 24.17), (0, 42.65), (1.15, 42.65),
+          (1.15, 55.99), (0, 55.99), (0, HEIGHT - R)]
+lines = list(zip(points, points[1:]))
+lines += [((R, HEIGHT), (WIDTH - R, HEIGHT)), ((WIDTH, HEIGHT - R), (WIDTH, R)), ((WIDTH - R, 0), (R, 0))]
+arcs = [((0, HEIGHT - R), (c, HEIGHT - c), (R, HEIGHT)), ((WIDTH - R, HEIGHT), (WIDTH - c, HEIGHT - c), (WIDTH, HEIGHT - R)),
+        ((WIDTH, R), (WIDTH - c, c), (WIDTH - R, 0)), ((R, 0), (c, c), (0, R))]
+for shape, points_ in [(pcbnew.SHAPE_T_SEGMENT, p) for p in lines] + [(pcbnew.SHAPE_T_ARC, p) for p in arcs]:
+    edge = pcbnew.PCB_SHAPE(board, shape)
+    if shape == pcbnew.SHAPE_T_ARC:
+        edge.SetArcGeometry(*[pt(*p) for p in points_])
+    else:
+        edge.SetStart(pt(*points_[0]))
+        edge.SetEnd(pt(*points_[1]))
     edge.SetLayer(pcbnew.Edge_Cuts)
     edge.SetWidth(mm(0.1))
     board.Add(edge)
 
-settings = board.GetDesignSettings()
 pcbnew.SaveBoard(str(HERE / "shield.kicad_pcb"), board)
+# Le strisce di pin della V2 si toccano (passo 2,54): l'ingombro sovrapposto e' voluto
+project = HERE / "shield.kicad_pro"
+data = json.loads(project.read_text(encoding="utf-8"))
+data["board"]["design_settings"]["rule_severities"]["courtyards_overlap"] = "ignore"
+project.write_text(json.dumps(data, indent=2), encoding="utf-8")
 assert pcbnew.ExportSpecctraDSN(board, str(HERE / "shield.dsn"))
 print("ok", len(board.GetFootprints()), "componenti")
