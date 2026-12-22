@@ -1,0 +1,43 @@
+quantita;valore;footprint;riferimenti
+1;piezo;Buzzer_12x9.5RM7.6;BZ1
+3;100nF;C_Disc_D5.0mm_W2.5mm_P5.00mm;C1 C2 C3
+1;100uF 16V;CP_Radial_D6.3mm_P2.50mm;C4
+1;RGB;LED_D5.0mm-4_RGB_Wide_Pins;D1
+2;LED 3mm;LED_D3.0mm;D2 D3
+1;5A 5x20;Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal;F1
+1;FARI SX;PinHeader_1x05_P2.54mm_Vertical;J1
+1;L298N;PinHeader_1x06_P2.54mm_Vertical;J10
+1;EXTRA;PinHeader_1x07_P2.54mm_Vertical;J11
+1;HC-05;PinHeader_1x06_P2.54mm_Vertical;J12
+1;LDR;PinHeader_1x02_P2.54mm_Vertical;J13
+1;BATTERIA;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;J14
+1;L298N PWR;TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal;J15
+1;FARI DX;PinHeader_1x05_P2.54mm_Vertical;J2
+1;FRENI SX;PinHeader_1x05_P2.54mm_Vertical;J3
+1;FRENI DX;PinHeader_1x05_P2.54mm_Vertical;J4
+1;FR SX AV;PinHeader_1x05_P2.54mm_Vertical;J5
+1;FR SX DIE;PinHeader_1x05_P2.54mm_Vertical;J6
+1;FR DX AV;PinHeader_1x05_P2.54mm_Vertical;J7
+1;FR DX DIE;PinHeader_1x05_P2.54mm_Vertical;J8
+1;BARRA;PinHeader_1x05_P2.54mm_Vertical;J9
+1;5V;PinHeader_1x02_P2.54mm_Vertical;JP1
+1;D0 RX;PinHeader_1x02_P2.54mm_Vertical;JP2
+1;D1 TX;PinHeader_1x02_P2.54mm_Vertical;JP3
+1;strip maschio verso il Mega;PinHeader_1x06_P2.54mm_Vertical;M1
+1;strip maschio verso il Mega;PinHeader_1x08_P2.54mm_Vertical;M2
+1;strip maschio verso il Mega;PinHeader_1x08_P2.54mm_Vertical;M3
+1;strip maschio verso il Mega;PinHeader_1x08_P2.54mm_Vertical;M4
+1;strip maschio verso il Mega;PinHeader_1x08_P2.54mm_Vertical;M5
+1;strip maschio verso il Mega;PinHeader_1x08_P2.54mm_Vertical;M6
+1;strip maschio verso il Mega;PinHeader_2x18_P2.54mm_Vertical;M7
+16;470;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R1 R10 R11 R12 R13 R14 R15 R16 R2 R3 R4 R5 R6 R7 R8 R9
+21;1k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R17 R18 R19 R20 R21 R22 R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 R33 R35 R36 R37 R38
+1;2k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R34
+2;10k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R39 R40
+1;SENS1;PinHeader_1x04_P2.54mm_Vertical;S1
+1;SENS2;PinHeader_1x04_P2.54mm_Vertical;S2
+1;SENS3;PinHeader_1x04_P2.54mm_Vertical;S3
+1;SENS4;PinHeader_1x04_P2.54mm_Vertical;S4
+1;START;SW_PUSH_6mm;SW1
+1;RESET;SW_PUSH_6mm;SW2
+3;74HC595;DIP-16_W7.62mm_Socket;U1 U2 U3

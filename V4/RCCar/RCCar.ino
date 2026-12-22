@@ -64,11 +64,22 @@ void updateLights(int flags, bool blocked) {
   if (braking && millis() - brakeStart >= BRAKE_LIGHT_MS) braking = false;
   uint8_t front = (flags & FLAG_HEADLIGHTS) ? 0xFF : 0;
   uint8_t rear = (braking || blocked) ? 0xFF : 0;
+  bool blinkOn = (millis() / BLINK_MS) % 2 == 0;
 
+#ifdef SHIELD_V3
+  uint8_t arrows = 0;  // davanti e dietro condividono l'uscita
+  if (flags & FLAG_LEFT) arrows |= V3_LEFT;
+  if (flags & FLAG_RIGHT) arrows |= V3_RIGHT;
+
+  digitalWrite(LIGHT_LATCH, LOW);
+  shiftByte(LIGHT_DATA, LIGHT_CLOCK, blinkOn ? arrows : 0);  // U3, il piu' lontano
+  shiftByte(LIGHT_DATA, LIGHT_CLOCK, rear);                  // U2 freni
+  shiftByte(LIGHT_DATA, LIGHT_CLOCK, front);                 // U1 fari
+  digitalWrite(LIGHT_LATCH, HIGH);
+#else
   uint8_t indFront = 0, indRear = 0;
   if (flags & FLAG_LEFT) { indFront |= IND_LEFT_FRONT; indRear |= IND_LEFT_REAR; }
   if (flags & FLAG_RIGHT) { indFront |= IND_RIGHT_FRONT; indRear |= IND_RIGHT_REAR; }
-  bool blinkOn = (millis() / BLINK_MS) % 2 == 0;
   front = blinkOn ? front | indFront : front & ~indFront;
   rear = blinkOn ? rear | indRear : rear & ~indRear;
 
@@ -76,6 +87,7 @@ void updateLights(int flags, bool blocked) {
   shiftByte(LIGHT_DATA, LIGHT_CLOCK, front);
   shiftByte(LIGHT_DATA, LIGHT_CLOCK, rear);
   digitalWrite(LIGHT_LATCH, HIGH);
+#endif
 }
 
 void updateBar(int limit) {

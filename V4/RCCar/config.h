@@ -2,6 +2,9 @@
 #pragma once
 #include <Arduino.h>
 
+// Togliere il commento solo con la shield V3 (V5/pcb): tre registri fari, freni, frecce.
+// #define SHIELD_V3
+
 // L298N: ENA/IN1/IN2 = lato destro, ENB/IN3/IN4 = lato sinistro (da verificare)
 const uint8_t ENA = 2, IN1 = 3, IN2 = 4, IN3 = 5, IN4 = 6, ENB = 7;
 const bool RIGHT_INVERT = false;  // true se il lato destro gira al contrario
@@ -18,3 +21,6 @@ const uint8_t IND_LEFT_REAR = 0x30, IND_RIGHT_REAR = 0x0C;    // dietro il cabla
 // Sensori, entrambi frontali: 22/23 = destro, 24/25 = sinistro (verificato)
 const uint8_t TRIG_LEFT = 24, ECHO_LEFT = 25, TRIG_RIGHT = 22, ECHO_RIGHT = 23;
 const int STOP_CM = 20;
+
+// Shield V3: stessi bit per fari, freni e frecce. Sinistra Q0-Q3, destra Q4-Q7.
+const uint8_t V3_LEFT = 0x0F, V3_RIGHT = 0xF0;
