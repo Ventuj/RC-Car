@@ -8,8 +8,8 @@ Modello sorgente: artefatto "RC Car - supporto batteria" (3D Builds). Gli STL qu
 | `piastra-inferiore-front.stl` | 1 | metà davanti, con 6 colonnine per Arduino Mega |
 | `piastra-superiore-rear.stl` | 1 | metà posteriore, con finestra per la batteria |
 | `piastra-superiore-front.stl` | 1 | metà davanti, con foro 46 x 46 mm per l'L298N |
-| `frontale-con-sensori-e-led.stl` | 2 | anteriore e posteriore, uguali; stampato sul lato lungo |
-| `telaio-giunzione.stl` | 1 | unisce le piastre; steso sul fianco, riempimento 40-50%, 4-5 pareti |
+| `frontale-con-sensori-e-led.stl` | 2 | anteriore e posteriore, uguali; stampato sul lato lungo; 3 viti M3 sopra e 3 sotto (2 laterali, 1 centrale) |
+| `telaio-giunzione.stl` | 1 | unisce le piastre; fascia superiore sul piano, con supporti sotto alette e piedi; riempimento 40-50%, 4-5 pareti; 4 viti M3 per lato sotto |
 | `culla-batteria-lipo-3s.stl` | 1 | LiPo 3S 108 x 35,6 x 28,2 mm |
 | `sportello-batteria.stl` | 1 | coperchio della finestra batteria |
 
