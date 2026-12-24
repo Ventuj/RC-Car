@@ -12,6 +12,7 @@ Modello sorgente: artefatto "RC Car - supporto batteria" (3D Builds). Gli STL qu
 | `telaio-giunzione.stl` | 1 | unisce le piastre; fascia superiore sul piano, con supporti sotto alette e piedi; riempimento 40-50%, 4-5 pareti; 4 viti M3 per lato sotto |
 | `culla-batteria-lipo-3s.stl` | 1 | LiPo 3S 108 x 35,6 x 28,2 mm |
 | `sportello-batteria.stl` | 1 | coperchio della finestra batteria |
+| `staffa-motore.stl` | 8 | supporto motore (modello `Component/Riparazione.stl` con gambo allungato di 1,3 mm); stampata sdraiata sul fianco |
 
 Viti e bussole a caldo in ottone:
 
