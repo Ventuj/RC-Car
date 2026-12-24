@@ -6,14 +6,14 @@ Il lato sinistro è quello dell'USB del Mega. Modello 3D completo: `shield-v3.st
 
 ## Scheda
 
-- Ingombro: **99.8 x 74.0**, spessore 1.6, angoli raggio 2.4.
+- Ingombro: **94.5 x 74.0**, spessore 1.6, angoli raggio 2.4.
 - Scanalature sul lato sinistro: y 15.0-24.2 (profonda 1.8) e y 42.7-56.0 (profonda 1.2).
-- La V2 misurava 96.6 x 71.9: la V3 cresce di 3.2 a destra e di 2.1 in alto. Sinistra e basso invariati.
+- La V2 misurava 96.6 x 71.9: differenza -2.1 in larghezza (lato destro) e +2.1 in altezza (lato alto).
 
 ## Rispetto al Mega (101.6 x 53.3, dal disegno Arduino: da confermare col calibro)
 
 - Il Mega occupa x -10.3 .. 91.3, y 10.9 .. 64.2.
-- La shield sporge: destra 8.5, alto 9.8, basso 10.9.
+- La shield sporge: destra 3.2, alto 9.8, basso 10.9.
 - A sinistra è il Mega a sporgere di 10.3.
 
 ## Fori (diametro 3.2)
@@ -24,9 +24,9 @@ Il lato sinistro è quello dell'USB del Mega. Modello 3D completo: `shield-v3.st
 - 68.1, 56.2
 - Interasse 37.1 x 37.0: sembra quello del modulo L298N, montato sopra la shield.
 
-## Connettori LED (JST-XH 90°, S5B-XH-A), sporgono dalla scheda
+## Connettori LED (JST-XH)
 
-J1-J6 sul bordo alto (pin 1 a destra), J7-J8 sul bordo destro (pin 1 in basso). Pin 5 = negativo. Larghezza del connettore 14.9.
+J1-J6 a 90° (S5B-XH-A) sul bordo alto, sporgono (pin 1 a destra). J7-J8 verticali (B5B-XH-A) sul bordo basso, dentro il contorno (pin 1 a destra). Pin 5 = negativo. Larghezza del connettore 14.9.
 
 | Rif. | Uscita | bordo | centro lungo il bordo | sporgenza |
 |---|---|---|---|---|
@@ -36,8 +36,8 @@ J1-J6 sul bordo alto (pin 1 a destra), J7-J8 sul bordo destro (pin 1 in basso). 
 | J4 | FRENI DX | alto | x 53.0 | 7.2 |
 | J5 | FR SX AV | alto | x 68.0 | 7.2 |
 | J6 | FR SX DIE | alto | x 83.0 | 7.2 |
-| J7 | FR DX AV | destro | y 43.0 | 7.2 |
-| J8 | FR DX DIE | destro | y 61.0 | 7.2 |
+| J7 | FR DX AV | basso | x 64.5 | nessuna |
+| J8 | FR DX DIE | basso | x 80.5 | nessuna |
 
 ## Altezze sopra la scheda (dai modelli 3D di KiCad, indicative)
 
@@ -50,10 +50,10 @@ Non comprendono spine e cavi innestati, moduli (HC-05, L298N) né lo stacco dal 
 | D1 | RGB | 21.5, 57.0 | 10.8 |
 | BZ1 | piezo | 13.2, 40.4 | 9.5 |
 | J10 | L298N | 35.4, 67.0 | 8.6 |
-| J12 | HC-05 | 5.6, 40.0 | 8.6 |
+| J12 | HC-05 | 15.8, 29.8 | 8.6 |
 | J13 | LDR | 90.0, 67.0 | 8.6 |
 | J15 | L298N PWR | 51.8, 67.0 | 8.6 |
-| J9 | BARRA | 97.0, 30.0 | 8.6 |
+| J9 | BARRA | 20.0, 20.0 | 8.6 |
 | JP1 | 5V | 4.0, 64.5 | 8.6 |
 | JP2 | D0 RX | 10.7, 55.5 | 8.6 |
 | JP3 | D1 TX | 13.2, 55.5 | 8.6 |
@@ -72,6 +72,8 @@ Non comprendono spine e cavi innestati, moduli (HC-05, L298N) né lo stacco dal 
 | S4 | SENS4 | 92.8, 24.1 | 8.6 |
 | D2 | LED 3mm | 44.1, 3.0 | 8.3 |
 | D3 | LED 3mm | 49.5, 3.0 | 8.3 |
+| J7 | FR DX AV | 69.5, 2.4 | 7.0 |
+| J8 | FR DX DIE | 85.5, 2.4 | 7.0 |
 | C4 | 100uF 16V | 66.6, 47.0 | 6.3 |
 | J1 | FARI SX | 13.0, 72.0 | 6.1 |
 | J2 | FARI DX | 28.0, 72.0 | 6.1 |
@@ -79,8 +81,6 @@ Non comprendono spine e cavi innestati, moduli (HC-05, L298N) né lo stacco dal 
 | J4 | FRENI DX | 58.0, 72.0 | 6.1 |
 | J5 | FR SX AV | 73.0, 72.0 | 6.1 |
 | J6 | FR SX DIE | 88.0, 72.0 | 6.1 |
-| J7 | FR DX AV | 97.8, 38.0 | 6.1 |
-| J8 | FR DX DIE | 97.8, 56.0 | 6.1 |
 | SW1 | START | 19.0, 36.8 | 4.3 |
 | SW2 | RESET | 19.0, 29.1 | 4.3 |
 | U1 | 74HC595 | 32.5, 50.0 | 4.0 |

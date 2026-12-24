@@ -8,7 +8,7 @@ HERE = pathlib.Path(__file__).parent
 LIBS = pathlib.Path(pcbnew.__file__).parents[3] / "share" / "kicad" / "footprints"
 if not LIBS.exists():
     LIBS = pathlib.Path(__import__("sys").executable).parents[1] / "share" / "kicad" / "footprints"
-WIDTH, HEIGHT = 99.8, 74.0  # sotto 100 x 100: tariffa JLCPCB ridotta
+WIDTH, HEIGHT = 94.5, 74.0  # sotto 100 x 100: tariffa JLCPCB ridotta
 
 board = pcbnew.BOARD()
 nets = {}
@@ -133,7 +133,6 @@ for row in range(12):
     text(f"{30 + 2 * row}-{31 + 2 * row}", 74.0, 49.015 - row * 2.54, 0.8)
 text("5V", 75.2, 51.555, 0.8)
 text("GND", 75.0, 18.535, 0.7)
-text("ANALOG", 60.8, 7.0)
 for label, y in [("3V3", 12.43), ("GND", 8.1), ("5V", 3.79)]:
     text(label, 17.6, y, 0.8)
 text("11 G G 12", 89.0, 6.6, 0.7)
@@ -157,8 +156,8 @@ for ref, x, ser, out, prefix, label in chips:
     part(ref, "74HC595", "Package_DIP", "DIP-16_W7.62mm_Socket", x, 50.0, wiring)
     text(f"{ref} {label}", x + 3.81, 41.1, 0.8, 90)
 
-# --- 8 uscite LED da 5 poli: sei sul bordo alto, le frecce destre sul bordo destro.
-# I JST sporgono dalla scheda. Resistenze: sopra e sotto il proprio integrato; J7 e J8 in colonna.
+# --- 8 uscite LED da 5 poli: sei sul bordo alto (a 90°, sporgono), le frecce destre verticali
+# sul bordo basso, dentro il contorno. Resistenze: sopra e sotto il proprio integrato; J7 e J8 in colonna.
 outputs = [  # ref, etichetta, chip, primo bit, valore
     ("J1", "FARI SX", "F", 0, "470"), ("J2", "FARI DX", "F", 4, "470"),
     ("J3", "FRENI SX", "S", 0, "470"), ("J4", "FRENI DX", "S", 4, "470"),
@@ -175,10 +174,13 @@ for i, (ref, label, prefix, first, value) in enumerate(outputs):
     if top:
         x, y = 13.0 + i * 15.0, HEIGHT - 2.0  # pin 1; il pin 5 (negativo) e' 10 mm a sinistra
     else:
-        x, y = WIDTH - 2.0, 38.0 + (i - 6) * 18.0  # pin 1; il pin 5 e' 10 mm sopra
-    part(ref, label, "Connector_JST", "JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal", x, y, pads, 180 if top else 90)
-    text(f"-  {label}  1" if top else f"1  {label}  -", x - 5.0 if top else 94.8, 69.0 if top else y + 5.0,
-         0.8, 0 if top else 90)
+        x, y = 69.45 + (i - 6) * 16.0, 2.4  # pin 1 a destra; corpo da y 0.05 a 5.8
+    model = "S5B-XH-A_1x05_P2.50mm_Horizontal" if top else "B5B-XH-A_1x05_P2.50mm_Vertical"
+    part(ref, label, "Connector_JST", f"JST_XH_{model}", x, y, pads, 180)
+    if top:
+        text(f"-  {label}  1", x - 5.0, 69.0, 0.8)
+    else:
+        text(f"- {label.removeprefix('FR ')} 1", x - 5.0, 6.8, 0.8)
     for k in range(4):
         r += 1
         a, b = f"{prefix}{first + k}", f"{ref}_{k + 1}"
@@ -218,8 +220,11 @@ for i, y in enumerate([62.375, 49.675, 36.975, 24.148]):
     text(f"S{i + 1} + T E -", 90.2, y - 3.8, 1.0, 90)
 
 # --- HC-05 (STATE, VCC, GND, TXD, RXD, EN) con partitore sul suo RX ---
-header("J12", "HC-05", 5.59, 39.98, [None, "+5V", "GND", "HC_TXD", "HC_RXD", None])
-text("HC-05 + - TX RX", 2.9, 33.0, 0.8, 90)
+# orizzontale: la riga della V2 ruotata in senso orario attorno a RX (5.59, 29.82); antenna verso il basso
+header("J12", "HC-05", 15.75, 29.82, [None, "+5V", "GND", "HC_TXD", "HC_RXD", None], -90)
+for i, name in enumerate(["RX", "TX", "-", "5V"]):
+    text(name, 5.59 + i * 2.54, 32.4, 0.8, 90)
+text("HC-05", 3.4, 36.0, 0.8)
 header("JP2", "D0 RX", 10.67, 55.48, ["D0", "HC_TXD"])
 header("JP3", "D1 TX", 13.21, 55.48, ["D1", "TX_DIV"])
 text("togli per USB", 9.0, 58.2, 0.8)
@@ -229,8 +234,8 @@ text("1k", 13.3, 25.0, 0.8)
 text("2k", 13.3, 22.0, 0.8)
 
 # --- Barra LED, ponticello 5 V, condensatore ---
-header("J9", "BARRA", 97.0, 30.0, ["BAR_DATA", "BAR_LATCH", "BAR_CLK", "+5V", "GND"])
-text("BARRA D L C + -", 94.8, 24.9, 0.8, 90)
+header("J9", "BARRA", 20.0, 20.0, ["BAR_DATA", "BAR_LATCH", "BAR_CLK", "+5V", "GND"])
+text("BARRA", 20.0, 22.4, 0.8)
 header("JP1", "5V", 4.0, 64.5, ["5V_IN", "+5V"], 90)
 text("JP 5V", 9.8, 64.5, 0.8)
 part("C4", "100uF 16V", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", 66.6, 47.0, {1: "+5V", 2: "GND"})
@@ -242,7 +247,7 @@ text("BAT - +", 19.5, 6.6, 0.8)
 part("F1", "5A 5x20", "Fuse", "Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal",
      40.0, 18.0, {1: "VBAT", 2: "+12V"})
 text("FUSIBILE 5A", 50.0, 18.0, 0.8)
-text("RC Car Shield V3", 68.0, 3.0, 1.2)
+text("RC Car Shield V3", 9.0, 27.4, 0.8)
 
 
 # --- Piste di potenza (la corrente dei motori passa di qui) ---

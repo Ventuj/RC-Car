@@ -72,6 +72,15 @@ for ref, x0 in [("J10", 35.435), ("J15", 51.818)]:
     for p in board.FindFootprintByReference(ref).Pads():
         x, y = pcbnew.ToMM(p.GetPosition().x), HEIGHT - pcbnew.ToMM(p.GetPosition().y)
         assert abs(x - x0 - 2.54 * (int(p.GetNumber()) - 1)) < 0.01 and abs(y - 67.036) < 0.01, (ref, x, y)
+# HC-05 orizzontale: da sinistra RX, TX, GND, 5V, con RX fermo dove stava
+for pin, x in [(5, 5.59), (4, 8.13), (3, 10.67), (2, 13.21)]:
+    p = board.FindFootprintByReference("J12").FindPadByNumber(str(pin)).GetPosition()
+    assert abs(pcbnew.ToMM(p.x) - x) < 0.01 and abs(HEIGHT - pcbnew.ToMM(p.y) - 29.82) < 0.01, ("J12", pin)
+# J7 e J8 verticali: il corpo (3.4 dal lato lungo dei piedini) resta dentro il bordo basso
+for ref in ("J7", "J8"):
+    fp = board.FindFootprintByReference(ref)
+    assert "B5B-XH-A" in str(fp.GetFPID().GetLibItemName()), ref
+    assert min(HEIGHT - pcbnew.ToMM(p.GetPosition().y) for p in fp.Pads()) >= 2.35, (ref, "sporge in basso")
 edges = board.GetBoardEdgesBoundingBox()
 assert pcbnew.ToMM(edges.GetWidth()) <= 100.11 and pcbnew.ToMM(edges.GetHeight()) <= 100.11, "scheda oltre 100 x 100"
 print("collegamenti ok")

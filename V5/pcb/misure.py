@@ -38,8 +38,7 @@ out = ["# Misure della shield V3", "",
        "## Scheda", "",
        f"- Ingombro: **{W} x {H}**, spessore 1.6, angoli raggio 2.4.",
        "- Scanalature sul lato sinistro: y 15.0-24.2 (profonda 1.8) e y 42.7-56.0 (profonda 1.2).",
-       "- La V2 misurava 96.6 x 71.9: la V3 cresce di "
-       f"{W - 96.6:.1f} a destra e di {H - 71.9:.1f} in alto. Sinistra e basso invariati.", "",
+       f"- La V2 misurava 96.6 x 71.9: differenza {W - 96.6:+.1f} in larghezza (lato destro) e {H - 71.9:+.1f} in altezza (lato alto).", "",
        "## Rispetto al Mega (101.6 x 53.3, dal disegno Arduino: da confermare col calibro)", "",
        f"- Il Mega occupa x {mega_x:.1f} .. {mega_x + 101.6:.1f}, y {mega_y:.1f} .. {mega_y + 53.3:.1f}.",
        f"- La shield sporge: destra {W - mega_x - 101.6:.1f}, alto {H - mega_y - 53.3:.1f}, basso {mega_y:.1f}.",
@@ -49,8 +48,9 @@ holes = [xy(parts[f"H{i}"].GetPosition()) for i in range(1, 5)]
 out += [f"- {x}, {y}" for x, y in holes]
 out += [f"- Interasse {holes[1][0] - holes[0][0]:.1f} x {holes[2][1] - holes[0][1]:.1f}: "
         "sembra quello del modulo L298N, montato sopra la shield."]
-out += ["", "## Connettori LED (JST-XH 90°, S5B-XH-A), sporgono dalla scheda", "",
-        "J1-J6 sul bordo alto (pin 1 a destra), J7-J8 sul bordo destro (pin 1 in basso). "
+out += ["", "## Connettori LED (JST-XH)", "",
+        "J1-J6 a 90° (S5B-XH-A) sul bordo alto, sporgono (pin 1 a destra). "
+        "J7-J8 verticali (B5B-XH-A) sul bordo basso, dentro il contorno (pin 1 a destra). "
         "Pin 5 = negativo. Larghezza del connettore 14.9.", "",
         "| Rif. | Uscita | bordo | centro lungo il bordo | sporgenza |", "|---|---|---|---|---|"]
 for i in range(1, 9):
@@ -59,8 +59,8 @@ for i in range(1, 9):
     x, y = (sum(v) / len(v) for v in zip(*pads))
     # il corpo arriva a 9.25 dai piedini (impronta KiCad)
     top = i < 7
-    out.append(f"| J{i} | {fp.GetValue()} | {'alto' if top else 'destro'} | {'x' if top else 'y'} "
-               f"{x if top else y:.1f} | {(y + 9.25 - H) if top else (x + 9.25 - W):.1f} |")
+    out.append(f"| J{i} | {fp.GetValue()} | {'alto' if top else 'basso'} | x "
+               f"{x:.1f} | {f'{y + 9.25 - H:.1f}' if top else 'nessuna'} |")
 out += ["", "## Altezze sopra la scheda (dai modelli 3D di KiCad, indicative)", "",
         "Non comprendono spine e cavi innestati, moduli (HC-05, L298N) né lo stacco dal Mega: vanno misurati. U1-U3 è il solo zoccolo: con l'integrato sono circa 8.5 e stanno sotto il modulo L298N, che va montato più in alto.", "",
         "| Rif. | Componente | x, y (origine del pezzo) | Altezza |", "|---|---|---|---|"]

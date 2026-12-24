@@ -13,7 +13,8 @@ ordine della scheda.
 
 ## Uscite LED (deciso dall'utente)
 
-Otto connettori JST-XH a 90° da 5 poli (sei sul bordo alto, le frecce destre sul bordo destro, sporgenti): pin 1-4 = LED 1-4, pin 5 =
+Otto connettori JST-XH a 90° da 5 poli (sei a 90° sul bordo alto, sporgenti; le frecce destre verticali, B5B-XH-A, dentro il
+contorno sul bordo basso): pin 1-4 = LED 1-4, pin 5 =
 negativo comune. Pin 1 a destra. Schema in `V5/pcb/schema-v3.pdf`, misure in `V5/pcb/MISURE.md`.
 
 | 74HC595 | Connettore | Uscite | Resistenze |
@@ -61,9 +62,9 @@ clock (19), 5 V, GND.
 
 ## Scheda
 
-Solo componenti a foro passante, 2 strati, adatta a JLCPCB. 99,8 x 74 mm (richiesta dell'utente:
+Solo componenti a foro passante, 2 strati, adatta a JLCPCB. 94,5 x 74 mm (richiesta dell'utente:
 sotto 10 x 10 cm e il più stretta possibile): 74HC595 e resistenze al centro, sotto il modulo
-L298N, che va montato con uno stacco di almeno 10 mm. JST sporgenti.
+L298N, che va montato con uno stacco di almeno 10 mm. JST a 90° sporgenti solo in alto.
 
 ## Approcci considerati
 
