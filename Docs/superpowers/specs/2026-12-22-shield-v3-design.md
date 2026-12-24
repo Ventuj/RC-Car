@@ -13,7 +13,8 @@ ordine della scheda.
 
 ## Uscite LED (deciso dall'utente)
 
-Otto connettori da 5 poli: pin 1-4 = LED 1-4, pin 5 = negativo comune.
+Otto connettori JST-XH a 90° da 5 poli (sei sul bordo alto, le frecce destre sul bordo destro, sporgenti): pin 1-4 = LED 1-4, pin 5 =
+negativo comune. Pin 1 a destra. Schema in `V5/pcb/schema-v3.pdf`, misure in `V5/pcb/MISURE.md`.
 
 | 74HC595 | Connettore | Uscite | Resistenze |
 |---|---|---|---|
@@ -25,7 +26,8 @@ Otto connettori da 5 poli: pin 1-4 = LED 1-4, pin 5 = negativo comune.
 | U3 | J7 frecce destra davanti, J8 frecce destra dietro | Q4-Q7 | 8 x 1 kΩ |
 
 Ogni LED ha la sua resistenza, anche quando due LED condividono l'uscita. U1, U2, U3 in
-cascata sui pin 14 (clock), 15 (latch), 16 (data). Un 100 nF per chip.
+cascata sui pin 14 (clock), 15 (latch), 16 (data). Niente condensatori ceramici (scelta
+dell'utente); resta C4 da 100 uF sul 5 V.
 
 L'ordine dei pin segue la schedina LED esistente (comune sull'ultimo pin). Le resistenze
 da 330 Ω saldate sui cavi vanno tolte o ponticellate, altrimenti si sommano.
@@ -59,8 +61,9 @@ clock (19), 5 V, GND.
 
 ## Scheda
 
-Solo componenti a foro passante, 2 strati, adatta a JLCPCB. 112 x 100 mm: la parte sopra
-il bordo della V2 ospita i 74HC595, le resistenze e le uscite LED.
+Solo componenti a foro passante, 2 strati, adatta a JLCPCB. 99,8 x 74 mm (richiesta dell'utente:
+sotto 10 x 10 cm e il più stretta possibile): 74HC595 e resistenze al centro, sotto il modulo
+L298N, che va montato con uno stacco di almeno 10 mm. JST sporgenti.
 
 ## Approcci considerati
 

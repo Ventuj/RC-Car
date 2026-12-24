@@ -8,7 +8,7 @@ HERE = pathlib.Path(__file__).parent
 LIBS = pathlib.Path(pcbnew.__file__).parents[3] / "share" / "kicad" / "footprints"
 if not LIBS.exists():
     LIBS = pathlib.Path(__import__("sys").executable).parents[1] / "share" / "kicad" / "footprints"
-WIDTH, HEIGHT = 112.0, 100.0
+WIDTH, HEIGHT = 99.8, 74.0  # sotto 100 x 100: tariffa JLCPCB ridotta
 
 board = pcbnew.BOARD()
 nets = {}
@@ -73,7 +73,7 @@ def resistor(ref, value, x, y, a, b, rot=0):
 
 
 # Tutto cio' che c'era sulla V2 sta nelle stesse posizioni (ricavate dai suoi Gerber).
-# Sopra il bordo della V2 (y = 71.86) ci sono i 74HC595, le resistenze e le uscite LED.
+# I 74HC595 e le resistenze stanno al centro; sopra la V2 (y = 71.86) la scheda cresce di soli 2 mm.
 
 # Nome di rete di ogni pin del Mega
 PIN = {f"D{i}": f"D{i}" for i in range(54)}
@@ -121,14 +121,14 @@ double("P7", "D30-D53", 77.687, 51.555, ["+5V", "+5V"] + pins(*range(30, 54)) + 
 double("P8", "3V3 GND", 4.066, 9.886, ["GND", "3V3"] * 5, 90)
 double("P9", "GND 5V", 4.066, 3.79, ["+5V", "GND"] * 5, 90)
 
-for i, name in enumerate(["AREF", "G", "13", "12", "11", "10", "9", "8"]):
-    text(name, 13.845 + i * 2.54, 70.0, 0.7, 90)
+for i, name in enumerate(["RF", "G", "13", "12", "11", "10", "9", "8"]):
+    text(name, 13.845 + i * 2.54, 64.4, 0.8)
 for i in range(8):
-    text(str(14 + i), 60.581 + i * 2.54, 70.0, 0.7, 90)
+    text(str(14 + i), 60.581 + i * 2.54, 64.4, 0.8)
     text(str(i), 40.515 + i * 2.54, 11.3)
     text(str(8 + i), 63.375 + i * 2.54, 11.3)
 for i, name in enumerate(["16", "15", "14"]):
-    text(name, 81.663 + i * 2.54, 70.0, 0.7, 90)
+    text(name, 81.663 + i * 2.54, 64.4, 0.8)
 for row in range(12):
     text(f"{30 + 2 * row}-{31 + 2 * row}", 74.0, 49.015 - row * 2.54, 0.8)
 text("5V", 75.2, 51.555, 0.8)
@@ -140,43 +140,54 @@ text("11 G G 12", 89.0, 6.6, 0.7)
 
 # --- Cavi verso l'L298N gia' fatti: stessi fori, stesso ordine della V2. Non spostare. ---
 header("J10", "L298N", 35.435, 67.036, pins(7, 6, 5, 4, 3, 2), 90)
-text("EB I4 I3 I2 I1 EA", 41.8, 70.0, 0.8)
+text("EB I4 I3 I2 I1 EA", 41.8, 64.4, 0.8)
 header("J15", "L298N PWR", 51.818, 67.036, ["5V_IN", "GND", "+12V"], 90)
-text("5V - +", 54.4, 70.0, 0.8)
+text("5V - +", 54.4, 64.4, 0.8)
 
-# --- 74HC595: U1 fari, U2 freni, U3 frecce ---
+# --- 74HC595 al centro, sotto il modulo L298N: U1 fari, U2 freni, U3 frecce ---
 Q = [15, 1, 2, 3, 4, 5, 6, 7]  # pin di QA..QH
-chips = [("U1", 9.0, "DATA", "CHAIN1", "F"), ("U2", 38.0, "CHAIN1", "CHAIN2", "S"),
-         ("U3", 74.0, "CHAIN2", None, "Z")]
-for i, (ref, x, ser, out, prefix) in enumerate(chips):
+chips = [("U1", 32.5, "DATA", "CHAIN1", "F", "FARI 470"), ("U2", 43.5, "CHAIN1", "CHAIN2", "S", "FRENI 470"),
+         ("U3", 55.8, "CHAIN2", None, "Z", "FRECCE 1k")]
+for ref, x, ser, out, prefix, label in chips:
     wiring = {14: ser, 11: "CLK", 12: "LATCH", 16: "+5V", 10: "+5V", 8: "GND", 13: "GND"}
     if out:
         wiring[9] = out
     for bit, pin in enumerate(Q):
         wiring[pin] = f"{prefix}{bit}"
-    part(ref, "74HC595", "Package_DIP", "DIP-16_W7.62mm_Socket", x, 73.0, wiring, 90)
-    part(f"C{i + 1}", "100nF", "Capacitor_THT", "C_Disc_D5.0mm_W2.5mm_P5.00mm",
-         x + 21.0, 74.5, {1: "+5V", 2: "GND"}, 90)
+    part(ref, "74HC595", "Package_DIP", "DIP-16_W7.62mm_Socket", x, 50.0, wiring)
+    text(f"{ref} {label}", x + 3.81, 41.1, 0.8, 90)
 
-# --- 8 uscite LED da 5 poli, una resistenza per LED ---
+# --- 8 uscite LED da 5 poli: sei sul bordo alto, le frecce destre sul bordo destro.
+# I JST sporgono dalla scheda. Resistenze: sopra e sotto il proprio integrato; J7 e J8 in colonna.
 outputs = [  # ref, etichetta, chip, primo bit, valore
     ("J1", "FARI SX", "F", 0, "470"), ("J2", "FARI DX", "F", 4, "470"),
     ("J3", "FRENI SX", "S", 0, "470"), ("J4", "FRENI DX", "S", 4, "470"),
     ("J5", "FR SX AV", "Z", 0, "1k"), ("J6", "FR SX DIE", "Z", 0, "1k"),
     ("J7", "FR DX AV", "Z", 4, "1k"), ("J8", "FR DX DIE", "Z", 4, "1k"),
 ]
+TOP, BOTTOM = 53.5, 24.2  # y del primo piedino delle resistenze verticali
+slots = {"J1": (34.8, TOP), "J2": (34.8, BOTTOM), "J3": (44.4, TOP), "J4": (44.4, BOTTOM),
+         "J5": (57.2, TOP), "J6": (57.2, BOTTOM)}
 r = 6
 for i, (ref, label, prefix, first, value) in enumerate(outputs):
-    x = 2.5 + i * 13.8
-    header(ref, label, x, 95.0, [f"{ref}_{k + 1}" for k in range(4)] + ["GND"], 90)
-    text(label, x + 5.08, 98.3)
+    pads = {**{k + 1: f"{ref}_{k + 1}" for k in range(4)}, 5: "GND"}
+    top = i < 6
+    if top:
+        x, y = 13.0 + i * 15.0, HEIGHT - 2.0  # pin 1; il pin 5 (negativo) e' 10 mm a sinistra
+    else:
+        x, y = WIDTH - 2.0, 38.0 + (i - 6) * 18.0  # pin 1; il pin 5 e' 10 mm sopra
+    part(ref, label, "Connector_JST", "JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal", x, y, pads, 180 if top else 90)
+    text(f"-  {label}  1" if top else f"1  {label}  -", x - 5.0 if top else 94.8, 69.0 if top else y + 5.0,
+         0.8, 0 if top else 90)
     for k in range(4):
         r += 1
-        resistor(f"R{r}", value, x + k * 2.54, 84.0, f"{prefix}{first + k}", f"{ref}_{k + 1}", 90)
-for x, value in [(2.5, "470"), (30.1, "470"), (57.7, "1k"), (85.3, "1k")]:
-    text(f"{value} ohm", x + 4.0, 82.6, 0.8)
-for label, x in [("U1 FARI", 18), ("U2 FRENI", 47), ("U3 FRECCE", 83)]:
-    text(label, x, 77, 0.9)
+        a, b = f"{prefix}{first + k}", f"{ref}_{k + 1}"
+        if top:
+            resistor_at = (slots[ref][0] + k * 2.3, slots[ref][1], 90)
+        else:
+            resistor_at = (66.2, 24.0 + ((i - 6) * 4 + k) * 2.2, 0)
+        part(f"R{r}", value, "Resistor_THT", "R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal",
+             resistor_at[0], resistor_at[1], {1: a, 2: b}, resistor_at[2])
 
 
 # --- Componenti della V2, stesse posizioni ---
@@ -185,8 +196,8 @@ def r10(ref, value, x, y, a, b, rot=0):
          x, y, {1: a, 2: b}, rot)
 
 
-r10("R1", "1k", 21.72, 43.16, "RGB_R", "LED_R")
-r10("R2", "1k", 21.72, 46.34, "RGB_G", "LED_G")
+r10("R1", "1k", 19.9, 43.16, "RGB_R", "LED_R")
+r10("R2", "1k", 19.9, 46.34, "RGB_G", "LED_G")
 r10("R3", "10k", 29.09, 35.79, "BTN", "GND", -90)
 r10("R4", "10k", 80.27, 64.37, "LDR", "GND", -90)
 r10("R5", "1k", 4.07, 15.98, "+5V", "D2_A")
@@ -201,10 +212,10 @@ part("SW2", "RESET", "Button_Switch_THT", "SW_PUSH_6mm", 18.98, 29.15, {1: "RST"
 text("S", 17.0, 34.5)
 text("RE", 17.0, 26.9)
 header("J13", "LDR", 90.045, 67.036, ["LDR", "+5V"], 90)
-text("FR", 91.3, 70.0, 0.8)
+text("FR", 91.3, 64.4, 0.8)
 for i, y in enumerate([62.375, 49.675, 36.975, 24.148]):
     header(f"S{i + 1}", f"SENS{i + 1}", 92.8, y, ["+5V", f"TRIG{i + 1}", f"ECHO{i + 1}", "GND"])
-    text(f"S{i + 1} + T E -", 96.4, y - 3.8, 1.0, 90)
+    text(f"S{i + 1} + T E -", 90.2, y - 3.8, 1.0, 90)
 
 # --- HC-05 (STATE, VCC, GND, TXD, RXD, EN) con partitore sul suo RX ---
 header("J12", "HC-05", 5.59, 39.98, [None, "+5V", "GND", "HC_TXD", "HC_RXD", None])
@@ -212,26 +223,26 @@ text("HC-05 + - TX RX", 2.9, 33.0, 0.8, 90)
 header("JP2", "D0 RX", 10.67, 55.48, ["D0", "HC_TXD"])
 header("JP3", "D1 TX", 13.21, 55.48, ["D1", "TX_DIV"])
 text("togli per USB", 9.0, 58.2, 0.8)
-resistor("R39", "1k", 37.0, 52.0, "TX_DIV", "HC_RXD")
-resistor("R40", "2k", 37.0, 48.5, "HC_RXD", "GND")
-text("1k", 46.5, 52.0, 0.8)
-text("2k", 46.5, 48.5, 0.8)
+resistor("R39", "1k", 4.07, 25.0, "TX_DIV", "HC_RXD")
+resistor("R40", "2k", 4.07, 22.0, "HC_RXD", "GND")
+text("1k", 13.3, 25.0, 0.8)
+text("2k", 13.3, 22.0, 0.8)
 
 # --- Barra LED, ponticello 5 V, condensatore ---
-header("J9", "BARRA", 46.0, 39.0, ["BAR_DATA", "BAR_LATCH", "BAR_CLK", "+5V", "GND"], 90)
-text("BARRA D L C + -", 51.0, 36.3, 0.8)
+header("J9", "BARRA", 97.0, 30.0, ["BAR_DATA", "BAR_LATCH", "BAR_CLK", "+5V", "GND"])
+text("BARRA D L C + -", 94.8, 24.9, 0.8, 90)
 header("JP1", "5V", 4.0, 64.5, ["5V_IN", "+5V"], 90)
 text("JP 5V", 9.8, 64.5, 0.8)
-part("C4", "100uF 16V", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", 63.0, 43.0, {1: "+5V", 2: "GND"})
+part("C4", "100uF 16V", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", 66.6, 47.0, {1: "+5V", 2: "GND"})
 
 # --- Batteria: un morsetto dove c'erano XT60 e interruttore; fusibile ---
 part("J14", "BATTERIA", "TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
      27.0, 6.0, {1: "GND", 2: "VBAT"})
 text("BAT - +", 19.5, 6.6, 0.8)
 part("F1", "5A 5x20", "Fuse", "Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal",
-     40.0, 24.0, {1: "VBAT", 2: "+12V"})
-text("FUSIBILE 5A", 50.0, 30.0, 0.9)
-text("RC Car Shield V3", 63.0, 34.0, 1.5)
+     40.0, 18.0, {1: "VBAT", 2: "+12V"})
+text("FUSIBILE 5A", 50.0, 18.0, 0.8)
+text("RC Car Shield V3", 68.0, 3.0, 1.2)
 
 
 # --- Piste di potenza (la corrente dei motori passa di qui) ---
@@ -253,10 +264,11 @@ def route(start, middle, end, name, layer):
         board.Add(t)
 
 
-route(pad("J14", 2), [(37.97, 12.0), (37.97, 21.0)], pad("F1", 1), "VBAT", pcbnew.F_Cu)
-route(pad("F1", 2, max), [(60.0, 50.0), (55.75, 55.0), (55.75, 64.5)], pad("J15", 3), "+12V", pcbnew.F_Cu)
-route(pad("J14", 1), [(29.5, 2.0), (35.0, 2.0), (37.97, 5.0), (37.97, 16.0), (35.5, 19.0), (35.5, 29.0), (38.5, 32.0), (42.0, 32.0), (56.0, 32.0), (58.5, 34.5),
-                      (58.5, 50.0), (55.75, 54.0), (55.75, 62.0), (54.358, 64.5)], pad("J15", 2), "GND", pcbnew.B_Cu)
+# +12V e GND salgono fra U2 e U3 (x = 53.5), uno sopra e uno sotto
+route(pad("J14", 2), [(37.97, 12.0), (37.97, 16.0)], pad("F1", 1), "VBAT", pcbnew.F_Cu)
+route(pad("F1", 2, max), [(56.0, 21.5), (53.5, 24.0), (53.5, 58.0), (55.6, 60.1), (55.6, 64.0)], pad("J15", 3), "+12V", pcbnew.F_Cu)
+route(pad("J14", 1), [(29.5, 2.0), (35.0, 2.0), (37.97, 5.0), (37.97, 15.0), (36.5, 16.5), (36.5, 20.5), (37.8, 21.8), (52.0, 21.8), (53.5, 23.3),
+                      (53.5, 58.0), (55.6, 60.1), (55.6, 63.0), (54.358, 64.5)], pad("J15", 2), "GND", pcbnew.B_Cu)
 
 # --- Contorno: angoli tondi e le due scanalature della V2 sul lato USB ---
 R = 2.4
@@ -283,6 +295,7 @@ pcbnew.SaveBoard(str(HERE / "shield.kicad_pcb"), board)
 project = HERE / "shield.kicad_pro"
 data = json.loads(project.read_text(encoding="utf-8"))
 data["board"]["design_settings"]["rule_severities"]["courtyards_overlap"] = "ignore"
+data["board"]["design_settings"]["rules"]["min_copper_edge_clearance"] = 0.3  # minimo JLCPCB
 project.write_text(json.dumps(data, indent=2), encoding="utf-8")
 assert pcbnew.ExportSpecctraDSN(board, str(HERE / "shield.dsn"))
 print("ok", len(board.GetFootprints()), "componenti")

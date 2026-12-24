@@ -1,23 +1,22 @@
 quantita;valore;footprint;riferimenti
 1;piezo;Buzzer_12x9.5RM7.6;BZ1
-3;100nF;C_Disc_D5.0mm_W2.5mm_P5.00mm;C1 C2 C3
 1;100uF 16V;CP_Radial_D6.3mm_P2.50mm;C4
 1;RGB;LED_D5.0mm-4_RGB_Wide_Pins;D1
 2;LED 3mm;LED_D3.0mm;D2 D3
 1;5A 5x20;Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal;F1
-1;FARI SX;PinHeader_1x05_P2.54mm_Vertical;J1
+1;FARI SX;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J1
 1;L298N;PinHeader_1x06_P2.54mm_Vertical;J10
 1;HC-05;PinHeader_1x06_P2.54mm_Vertical;J12
 1;LDR;PinHeader_1x02_P2.54mm_Vertical;J13
 1;BATTERIA;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;J14
 1;L298N PWR;PinHeader_1x03_P2.54mm_Vertical;J15
-1;FARI DX;PinHeader_1x05_P2.54mm_Vertical;J2
-1;FRENI SX;PinHeader_1x05_P2.54mm_Vertical;J3
-1;FRENI DX;PinHeader_1x05_P2.54mm_Vertical;J4
-1;FR SX AV;PinHeader_1x05_P2.54mm_Vertical;J5
-1;FR SX DIE;PinHeader_1x05_P2.54mm_Vertical;J6
-1;FR DX AV;PinHeader_1x05_P2.54mm_Vertical;J7
-1;FR DX DIE;PinHeader_1x05_P2.54mm_Vertical;J8
+1;FARI DX;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J2
+1;FRENI SX;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J3
+1;FRENI DX;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J4
+1;FR SX AV;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J5
+1;FR SX DIE;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J6
+1;FR DX AV;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J7
+1;FR DX DIE;JST_XH_S5B-XH-A_1x05_P2.50mm_Horizontal;J8
 1;BARRA;PinHeader_1x05_P2.54mm_Vertical;J9
 1;5V;PinHeader_1x02_P2.54mm_Vertical;JP1
 1;D0 RX;PinHeader_1x02_P2.54mm_Vertical;JP2
@@ -38,11 +37,12 @@ quantita;valore;footprint;riferimenti
 1;D30-D53;PinHeader_2x14_P2.54mm_Vertical;P7
 1;3V3 GND;PinHeader_2x05_P2.54mm_Vertical;P8
 1;GND 5V;PinHeader_2x05_P2.54mm_Vertical;P9
-16;470;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R7 R8 R9
-2;10k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R3 R4
-17;1k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36 R37 R38 R39
-1;2k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R40
+16;470;R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal;R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R7 R8 R9
 4;1k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R1 R2 R5 R6
+16;1k;R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal;R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36 R37 R38
+1;1k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R39
+2;10k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R3 R4
+1;2k;R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal;R40
 1;SENS1;PinHeader_1x04_P2.54mm_Vertical;S1
 1;SENS2;PinHeader_1x04_P2.54mm_Vertical;S2
 1;SENS3;PinHeader_1x04_P2.54mm_Vertical;S3

@@ -6,6 +6,9 @@ HERE = pathlib.Path(__file__).parent
 path = str(HERE / "shield.kicad_pcb")
 board = pcbnew.LoadBoard(path)
 assert pcbnew.ImportSpecctraSES(board, str(HERE / "shield.ses"))
+for t in board.GetTracks():  # freerouting a volte strozza le piste sotto il minimo
+    if t.GetClass() == "PCB_TRACK" and t.GetWidth() < pcbnew.FromMM(0.2):
+        t.SetWidth(pcbnew.FromMM(0.2))
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)

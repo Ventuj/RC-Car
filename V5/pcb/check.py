@@ -3,7 +3,7 @@ import pathlib
 import pcbnew
 
 board = pcbnew.LoadBoard(str(pathlib.Path(__file__).parent / "shield.kicad_pcb"))
-HEIGHT = 100.0
+HEIGHT = 74.0
 pads = {}
 for fp in board.GetFootprints():
     for p in fp.Pads():
@@ -72,4 +72,6 @@ for ref, x0 in [("J10", 35.435), ("J15", 51.818)]:
     for p in board.FindFootprintByReference(ref).Pads():
         x, y = pcbnew.ToMM(p.GetPosition().x), HEIGHT - pcbnew.ToMM(p.GetPosition().y)
         assert abs(x - x0 - 2.54 * (int(p.GetNumber()) - 1)) < 0.01 and abs(y - 67.036) < 0.01, (ref, x, y)
+edges = board.GetBoardEdgesBoundingBox()
+assert pcbnew.ToMM(edges.GetWidth()) <= 100.11 and pcbnew.ToMM(edges.GetHeight()) <= 100.11, "scheda oltre 100 x 100"
 print("collegamenti ok")
